@@ -55,3 +55,60 @@ const observer = new IntersectionObserver(entries => {
 });
 
 sections.forEach(section => observer.observe(section));
+// Copy Email
+const copyEmail = document.getElementById("copyEmail");
+
+if (copyEmail) {
+    copyEmail.addEventListener("click", async () => {
+        try {
+            await navigator.clipboard.writeText("your@email.com");
+            copyEmail.textContent = "Copied!";
+
+            setTimeout(() => {
+                copyEmail.textContent = "Copy";
+            }, 2000);
+        } catch {
+            copyEmail.textContent = "Copy failed";
+        }
+    });
+}
+
+// Contact Form Submission
+const contactForm = document.getElementById("contactForm");
+
+if (contactForm) {
+    contactForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const status = document.getElementById("formStatus");
+        const button = contactForm.querySelector(".send-message");
+
+        button.disabled = true;
+        button.textContent = "Sending...";
+
+        try {
+            const response = await fetch(contactForm.action, {
+                method: "POST",
+                body: new FormData(contactForm),
+                headers: {
+                    Accept: "application/json"
+                }
+            });
+
+            if (response.ok) {
+                status.textContent = "Message sent successfully!";
+                status.style.color = "green";
+                contactForm.reset();
+            } else {
+                throw new Error("Submission failed");
+            }
+
+        } catch {
+            status.textContent = "Unable to send. Please try again.";
+            status.style.color = "red";
+        }
+
+        button.disabled = false;
+        button.textContent = "Send Message →";
+    });
+}
